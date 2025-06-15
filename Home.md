@@ -142,79 +142,48 @@ A Yara precisa da OpenSSL para suas funções de hash. A forma mais fácil de in
       * Na tela "Copy OpenSSL DLLs to:", você pode escolher "The OpenSSL binaries (/bin) directory".
 
 -----
+Olá! É uma excelente pergunta e mostra que você está prestando atenção nos arquivos.
 
-### Fase 2: Gerar a Solução da Yara com CMake
+### Como Seria Feito com Autotools no Windows (A Título de Curiosidade)
 
-Agora que a dependência está instalada, vamos usar o CMake para criar o projeto do Visual Studio para a Yara.
+Se, mesmo assim, você quisesse seguir por esse caminho, o processo seria feito inteiramente dentro do terminal **MSYS2** e seria mais ou menos assim:
 
-1.  **Abra um Prompt de Comando (cmd.exe).**
-
-2.  **Baixe o Código-Fonte da Yara:**
-    A melhor forma é usar o Git para clonar o repositório. Isso garante que você baixe também os "submódulos" necessários.
-
-    ```cmd
-    git clone --recursive https://github.com/VirusTotal/yara.git
-    cd yara
+1.  **Instalar as Ferramentas:** Você precisaria instalar todo o conjunto de ferramentas de build do Autotools.
+    ```bash
+    # Dentro do terminal MSYS2
+    pacman -S base-devel autoconf automake libtool
     ```
-
-    (Se não tiver o Git, você pode baixar o ZIP do GitHub, mas o clone é mais garantido).
-
-3.  **Crie a Pasta de Build:**
-    Dentro da pasta `yara` que você acabou de criar:
-
-    ```cmd
-    mkdir build-vs
-    cd build-vs
+2.  **Gerar o Script de Configuração:** O `Makefile.am` é um template. Você precisaria primeiro gerar o script de configuração.
+    ```bash
+    # Dentro da pasta do código-fonte da Yara
+    ./bootstrap.sh  # Ou 'autoreconf -fiv'
     ```
-
-4.  **Execute o CMake:**
-    Este é o comando mais importante. Ele irá configurar o projeto e apontar para a OpenSSL que você instalou. Copie e cole, **ajustando o caminho da OpenSSL se você a instalou em outro lugar**.
-
-    ```cmd
-    cmake .. -G "Visual Studio 17 2022" -DOPENSSL_ROOT_DIR=C:\OpenSSL-Win64 -DOPENSSL_USE_STATIC_LIBS=ON
+3.  **Configurar:** Executar o script de configuração para verificar as dependências e criar o `Makefile` final.
+    ```bash
+    ./configure
     ```
+4.  **Compilar:** Usar o `make` para compilar o código usando o compilador GCC.
+    ```bash
+    make
+    ```
+5.  **Instalar:**
+    ```bash
+    make install
+    ```
+O resultado final seria uma biblioteca compilada com **GCC**, que, como expliquei, não seria facilmente compatível com seu projeto no **Visual Studio**.
 
-      * `-G "Visual Studio 17 2022"`: Gera um projeto para o VS 2022.
-      * `-DOPENSSL_ROOT_DIR=C:\OpenSSL-Win64`: Informa ao CMake onde encontrar a OpenSSL.
-      * `-DOPENSSL_USE_STATIC_LIBS=ON`: Configura para usar a OpenSSL de forma estática, o que pode simplificar a distribuição do seu programa final.
+---
 
------
+### Conclusão e Recomendação
 
-### Fase 3: Compilar a Yara no Visual Studio
+**Por favor, volte para a solução anterior.** Para o seu objetivo, a única abordagem prática e sem dor de cabeça é:
 
-1.  **Abra a Solução:**
-    Após o CMake terminar, vá para a pasta `C:\yara\build-vs` e abra o arquivo `yara.sln` com o Visual Studio.
+1.  **Obter o código-fonte correto da Yara**, que contém o arquivo `CMakeLists.txt` (usando `git clone --recursive ...` é a melhor forma).
+2.  Usar o **CMake** para gerar uma solução do **Visual Studio (`.sln`)**.
+3.  Abrir essa solução no Visual Studio e compilar para obter os arquivos `.lib` nativos do MSVC.
 
-2.  **Compile o Projeto:**
+Este é o caminho correto para garantir 100% de compatibilidade com seu projeto `BestEdrOfTheMarket`.
 
-      * Mude a configuração para **Release** e **x64**.
-      * No Gerenciador de Soluções à direita, clique com o botão direito no projeto **`ALL_BUILD`** e selecione **Compilar**.
-      * Após terminar, clique com o botão direito no projeto **`INSTALL`** e selecione **Compilar**. Este passo é muito útil, pois ele copia todos os arquivos necessários (headers, libs, dlls) para uma pasta `install` limpa e organizada.
-
------
-
-### Fase 4: Integrar a Yara ao seu Projeto `BestEdrOfTheMarket`
-
-O projeto `INSTALL` criou uma pasta `install` dentro de `C:\yara\build-vs`. Esta pasta contém tudo o que você precisa.
-
-1.  **Abra a sua solução `BestEdrOfTheMarket.sln`**.
-
-2.  **Configure as Propriedades do Projeto `BestEdrOfTheMarket`:**
-
-      * **Diretórios de Inclusão Adicionais:**
-          * Adicione o caminho: `C:\yara\build-vs\install\include`
-      * **Diretórios de Biblioteca Adicionais:**
-          * Adicione o caminho: `C:\yara\build-vs\install\lib`
-      * **Dependências Adicionais:**
-          * Adicione `libyara64.lib` à lista.
-
-3.  **Lidar com a DLL:**
-
-      * A Yara gera uma DLL (`libyara64.dll`), que seu programa precisará para rodar.
-      * Encontre este arquivo em `C:\yara\build-vs\install\bin`.
-      * **Copie o arquivo `libyara64.dll`** para a pasta de saída do seu projeto, que é onde o `BestEdrOfTheMarket.exe` é criado (por exemplo: `C:\BestEdrOfTheMarket\x64\Debug`).
-
-Após seguir todos esses passos, seu projeto estará configurado para usar a Yara. Tente compilá-lo novamente.
 
 
 
