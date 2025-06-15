@@ -97,9 +97,8 @@ Após a compilação terminar com sucesso, os arquivos da biblioteca (`.lib`) qu
 ### Próximo Passo: Integrar a FTXUI ao seu Projeto `BestEdrOfTheMarket`
 
 Agora que você tem os arquivos `.lib`, pode finalmente configurar seu projeto original para usá-los, corrigindo os erros de compilação.
-
-1.  Abra sua solução original, a que contém o `BestEdrOfTheMarket.vcxproj`.
-2.  Clique com o botão direito no projeto **BestEdrOfTheMarket** e vá em **Propriedades**.
+1.  Clique com o botão direito no projeto `BestEdrOfTheMarket` e vá em **Propriedades**.
+2.  No topo da janela de propriedades, onde está escrito "Configuração", selecione **"Todas as Configurações"**.
 3.  Configure os seguintes campos:
     * **C/C++ -> Geral -> Diretórios de Inclusão Adicionais:**
         * Adicione o caminho para os cabeçalhos da FTXUI: `C:\FTXUI\include`
