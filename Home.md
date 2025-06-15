@@ -47,7 +47,7 @@ O processo usa o CMake para *gerar* os arquivos de projeto do Visual Studio (`.s
 
 #### Pré-requisitos:
 1.  **Visual Studio 2022:** Com a carga de trabalho "Desenvolvimento para desktop com C++" instalada.
-2.  **CMake:** Instalado no Windows. Se você ainda não o tem, baixe em [[cmake.org](https://cmake.org/download/)](https://cmake.org/download/). Durante a instalação, **é crucial marcar a opção "Add CMake to the system PATH"**.
+2.  **CMake:** Instalado no Windows. Se você ainda não o tem, baixe em [cmake](https://cmake.org/download/)](https://cmake.org/download/). Durante a instalação, **é crucial marcar a opção "Add CMake to the system PATH"**.
 
 ---
 
@@ -117,7 +117,29 @@ Agora que você tem os arquivos `.lib`, pode finalmente configurar seu projeto o
 
 4.  Clique em **Aplicar** e **OK**.
 
-Agora, tente compilar seu projeto `BestEdrOfTheMarket` novamente. Os erros `C1083` (arquivo não encontrado) e os erros de vinculador relacionados à FTXUI devem ser resolvidos.
+
+**O que é a [Yara](https://github.com/VirusTotal/yara)?**
+Yara é uma ferramenta extremamente popular no mundo da cibersegurança, conhecida como "o canivete suíço para caçadores de malware". Ela permite criar regras para identificar e classificar malwares com base em padrões de texto ou binários. Faz todo o sentido que um EDR como o seu a utilize para escanear arquivos ou processos.
+
+### Como Corrigir
+
+A solução é exatamente a mesma que você aplicou para a `FTXUI`: você precisa baixar, compilar e configurar a biblioteca Yara no seu projeto do Visual Studio.
+
+1.  **Baixar e Compilar a Yara:**
+    * Vá para o repositório oficial da Yara no GitHub: [https://github.com/VirusTotal/yara](https://github.com/VirusTotal/yara)
+    * Siga as instruções de compilação para Windows (`docs/compiling-on-windows.rst`). O processo geralmente envolve usar um script ou o Visual Studio para compilar o código-fonte, o que irá gerar os arquivos `.lib` e `.dll` necessários.
+
+2.  **Configurar o Projeto no Visual Studio:**
+    Depois de compilar a Yara, você precisa informar ao seu projeto `BestEdrOfTheMarket` onde encontrá-la.
+    * Clique com o botão direito no projeto **BestEdrOfTheMarket** e vá em **Propriedades**.
+    * **C/C++ -> Geral -> Diretórios de Inclusão Adicionais:**
+        * Adicione o caminho para a pasta `include` da Yara (onde o `yara.h` está).
+    * **Vinculador (Linker) -> Geral -> Diretórios de Biblioteca Adicionais:**
+        * Adicione o caminho para a pasta onde o arquivo `yara.lib` foi gerado durante a compilação.
+    * **Vinculador (Linker) -> Entrada -> Dependências Adicionais:**
+        * Adicione `yara.lib` à lista.
+
+Depois de configurar esses caminhos, seu projeto saberá onde encontrar a biblioteca Yara e o erro `C1083` deve ser resolvido.
 
 
 
