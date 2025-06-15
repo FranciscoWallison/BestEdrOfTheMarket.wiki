@@ -37,8 +37,87 @@ Siga estes passos:
 
 Fazendo isso, você terá um ambiente de desenvolvimento C++ moderno e completo no seu Windows, e todos os erros de "comando não encontrado" desaparecerão.
 
+Esqueça o MSYS2 e o MinGW por enquanto. Como seu projeto principal usa o compilador do Visual Studio (MSVC), a maneira mais garantida de evitar erros é compilar a biblioteca FTXUI com **exatamente o mesmo compilador**.
 
+O processo usa o CMake para *gerar* os arquivos de projeto do Visual Studio (`.sln`), que você então abre e compila.
 
+---
+
+### Passo a Passo: Gerando a Lib FTXUI para o Visual Studio
+
+#### Pré-requisitos:
+1.  **Visual Studio 2022:** Com a carga de trabalho "Desenvolvimento para desktop com C++" instalada.
+2.  **CMake:** Instalado no Windows. Se você ainda não o tem, baixe em [[cmake.org](https://cmake.org/download/)](https://cmake.org/download/). Durante a instalação, **é crucial marcar a opção "Add CMake to the system PATH"**.
+
+---
+
+#### Passo 1: Gerar a Solução do Visual Studio com CMake
+
+Abra um **Prompt de Comando normal do Windows (cmd.exe)**, não o terminal MSYS2.
+
+1.  Navegue até a pasta onde você baixou a FTXUI.
+    ```cmd
+    cd C:\FTXUI
+    ```
+
+2.  Crie uma pasta separada para a compilação do Visual Studio, para não misturar com as tentativas anteriores.
+    ```cmd
+    mkdir build-vs
+    cd build-vs
+    ```
+
+3.  Execute o CMake para que ele crie os arquivos de projeto para o Visual Studio 2022.
+    ```cmd
+    cmake .. -G "Visual Studio 17 2022"
+    ```
+    * **O que este comando faz?** `-G "Visual Studio 17 2022"` instrui o CMake a gerar uma solução (`.sln`) e projetos (`.vcxproj`) compatíveis com o Visual Studio 2022.
+
+#### Passo 2: Compilar a Biblioteca no Visual Studio
+
+1.  Após o comando CMake terminar, vá para a pasta `C:\FTXUI\build-vs` no Explorador de Arquivos. Você encontrará um arquivo chamado `FTXUI.sln`.
+
+2.  **Abra o arquivo `FTXUI.sln` com o Visual Studio.**
+
+3.  Dentro do Visual Studio:
+    * No topo, mude a configuração de "Debug" para **"Release"**.
+    * Certifique-se de que a arquitetura está definida como **"x64"**.
+    * No menu superior, vá em **Compilar > Compilar Solução** (ou pressione `Ctrl+Shift+B`).
+
+4.  O Visual Studio irá agora compilar toda a biblioteca FTXUI.
+
+#### Passo 3: Localizar os Arquivos Gerados
+
+Após a compilação terminar com sucesso, os arquivos da biblioteca (`.lib`) que você precisa estarão na pasta de saída.
+
+* **Caminho:** `C:\FTXUI\build-vs\Release`
+* **Arquivos que você precisa:** `ftxui-dom.lib`, `ftxui-screen.lib`, `ftxui-component.lib`
+
+---
+
+### Próximo Passo: Integrar a FTXUI ao seu Projeto `BestEdrOfTheMarket`
+
+Agora que você tem os arquivos `.lib`, pode finalmente configurar seu projeto original para usá-los, corrigindo os erros de compilação.
+
+1.  Abra sua solução original, a que contém o `BestEdrOfTheMarket.vcxproj`.
+2.  Clique com o botão direito no projeto **BestEdrOfTheMarket** e vá em **Propriedades**.
+3.  Configure os seguintes campos:
+    * **C/C++ -> Geral -> Diretórios de Inclusão Adicionais:**
+        * Adicione o caminho para os cabeçalhos da FTXUI: `C:\FTXUI\include`
+    * **Vinculador (Linker) -> Geral -> Diretórios de Biblioteca Adicionais:**
+        * Adicione o caminho para as bibliotecas que você acabou de gerar: `C:\FTXUI\build-vs\Release`
+    * **Vinculador (Linker) -> Entrada -> Dependências Adicionais:**
+        * Clique em editar e adicione os nomes dos arquivos, um por linha:
+            ```
+            ftxui-dom.lib
+            ftxui-screen.lib
+            ftxui-component.lib
+            ```
+    * **C/C++ -> Linguagem -> Padrão da Linguagem C++:**
+        * Certifique-se de que está como **Padrão ISO C++17** ou mais recente.
+
+4.  Clique em **Aplicar** e **OK**.
+
+Agora, tente compilar seu projeto `BestEdrOfTheMarket` novamente. Os erros `C1083` (arquivo não encontrado) e os erros de vinculador relacionados à FTXUI devem ser resolvidos.
 
 
 
