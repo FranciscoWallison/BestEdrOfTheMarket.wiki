@@ -120,28 +120,101 @@ Agora que você tem os arquivos `.lib`, pode finalmente configurar seu projeto o
 
 **O que é a [Yara](https://github.com/VirusTotal/yara)?**
 Yara é uma ferramenta extremamente popular no mundo da cibersegurança, conhecida como "o canivete suíço para caçadores de malware". Ela permite criar regras para identificar e classificar malwares com base em padrões de texto ou binários. Faz todo o sentido que um EDR como o seu a utilize para escanear arquivos ou processos.
+Com certeza\! O processo para a Yara é um pouco mais complexo que o da FTXUI porque ela tem uma dependência externa: a biblioteca **OpenSSL**.
 
-### Como Corrigir
+Vamos seguir um passo a passo detalhado. Dividi o processo em 4 fases para ficar mais claro.
 
-A solução é exatamente a mesma que você aplicou para a `FTXUI`: você precisa baixar, compilar e configurar a biblioteca Yara no seu projeto do Visual Studio.
+-----
 
-1.  **Baixar e Compilar a Yara:**
-    * Vá para o repositório oficial da Yara no GitHub: [https://github.com/VirusTotal/yara](https://github.com/VirusTotal/yara)
-    * Siga as instruções de compilação para Windows (`docs/compiling-on-windows.rst`). O processo geralmente envolve usar um script ou o Visual Studio para compilar o código-fonte, o que irá gerar os arquivos `.lib` e `.dll` necessários.
+### Fase 1: Instalar a Dependência (OpenSSL)
 
-2.  **Configurar o Projeto no Visual Studio:**
-    Depois de compilar a Yara, você precisa informar ao seu projeto `BestEdrOfTheMarket` onde encontrá-la.
-    * Clique com o botão direito no projeto **BestEdrOfTheMarket** e vá em **Propriedades**.
-    * **C/C++ -> Geral -> Diretórios de Inclusão Adicionais:**
-        * Adicione o caminho para a pasta `include` da Yara (onde o `yara.h` está).
-    * **Vinculador (Linker) -> Geral -> Diretórios de Biblioteca Adicionais:**
-        * Adicione o caminho para a pasta onde o arquivo `yara.lib` foi gerado durante a compilação.
-    * **Vinculador (Linker) -> Entrada -> Dependências Adicionais:**
-        * Adicione `yara.lib` à lista.
+A Yara precisa da OpenSSL para suas funções de hash. A forma mais fácil de instalar no Windows é usar binários pré-compilados.
 
-Depois de configurar esses caminhos, seu projeto saberá onde encontrar a biblioteca Yara e o erro `C1083` deve ser resolvido.
+1.  **Baixe o Instalador:**
 
+      * Vá para esta página, que é uma fonte confiável para binários da OpenSSL: [https://slproweb.com/products/Win32OpenSSL.html](https://slproweb.com/products/Win32OpenSSL.html)
+      * Baixe a versão **Win64 OpenSSL v3.x.x Light**. O instalador `.msi` é o mais fácil de usar.
 
+2.  **Instale a OpenSSL:**
+
+      * Execute o instalador.
+      * **Importante:** Durante a instalação, quando ele perguntar sobre o local de instalação, escolha um caminho simples, como `C:\OpenSSL-Win64`. **Anote este caminho**, pois você precisará dele em breve.
+      * Na tela "Copy OpenSSL DLLs to:", você pode escolher "The OpenSSL binaries (/bin) directory".
+
+-----
+
+### Fase 2: Gerar a Solução da Yara com CMake
+
+Agora que a dependência está instalada, vamos usar o CMake para criar o projeto do Visual Studio para a Yara.
+
+1.  **Abra um Prompt de Comando (cmd.exe).**
+
+2.  **Baixe o Código-Fonte da Yara:**
+    A melhor forma é usar o Git para clonar o repositório. Isso garante que você baixe também os "submódulos" necessários.
+
+    ```cmd
+    git clone --recursive https://github.com/VirusTotal/yara.git
+    cd yara
+    ```
+
+    (Se não tiver o Git, você pode baixar o ZIP do GitHub, mas o clone é mais garantido).
+
+3.  **Crie a Pasta de Build:**
+    Dentro da pasta `yara` que você acabou de criar:
+
+    ```cmd
+    mkdir build-vs
+    cd build-vs
+    ```
+
+4.  **Execute o CMake:**
+    Este é o comando mais importante. Ele irá configurar o projeto e apontar para a OpenSSL que você instalou. Copie e cole, **ajustando o caminho da OpenSSL se você a instalou em outro lugar**.
+
+    ```cmd
+    cmake .. -G "Visual Studio 17 2022" -DOPENSSL_ROOT_DIR=C:\OpenSSL-Win64 -DOPENSSL_USE_STATIC_LIBS=ON
+    ```
+
+      * `-G "Visual Studio 17 2022"`: Gera um projeto para o VS 2022.
+      * `-DOPENSSL_ROOT_DIR=C:\OpenSSL-Win64`: Informa ao CMake onde encontrar a OpenSSL.
+      * `-DOPENSSL_USE_STATIC_LIBS=ON`: Configura para usar a OpenSSL de forma estática, o que pode simplificar a distribuição do seu programa final.
+
+-----
+
+### Fase 3: Compilar a Yara no Visual Studio
+
+1.  **Abra a Solução:**
+    Após o CMake terminar, vá para a pasta `C:\yara\build-vs` e abra o arquivo `yara.sln` com o Visual Studio.
+
+2.  **Compile o Projeto:**
+
+      * Mude a configuração para **Release** e **x64**.
+      * No Gerenciador de Soluções à direita, clique com o botão direito no projeto **`ALL_BUILD`** e selecione **Compilar**.
+      * Após terminar, clique com o botão direito no projeto **`INSTALL`** e selecione **Compilar**. Este passo é muito útil, pois ele copia todos os arquivos necessários (headers, libs, dlls) para uma pasta `install` limpa e organizada.
+
+-----
+
+### Fase 4: Integrar a Yara ao seu Projeto `BestEdrOfTheMarket`
+
+O projeto `INSTALL` criou uma pasta `install` dentro de `C:\yara\build-vs`. Esta pasta contém tudo o que você precisa.
+
+1.  **Abra a sua solução `BestEdrOfTheMarket.sln`**.
+
+2.  **Configure as Propriedades do Projeto `BestEdrOfTheMarket`:**
+
+      * **Diretórios de Inclusão Adicionais:**
+          * Adicione o caminho: `C:\yara\build-vs\install\include`
+      * **Diretórios de Biblioteca Adicionais:**
+          * Adicione o caminho: `C:\yara\build-vs\install\lib`
+      * **Dependências Adicionais:**
+          * Adicione `libyara64.lib` à lista.
+
+3.  **Lidar com a DLL:**
+
+      * A Yara gera uma DLL (`libyara64.dll`), que seu programa precisará para rodar.
+      * Encontre este arquivo em `C:\yara\build-vs\install\bin`.
+      * **Copie o arquivo `libyara64.dll`** para a pasta de saída do seu projeto, que é onde o `BestEdrOfTheMarket.exe` é criado (por exemplo: `C:\BestEdrOfTheMarket\x64\Debug`).
+
+Após seguir todos esses passos, seu projeto estará configurado para usar a Yara. Tente compilá-lo novamente.
 
 
 
