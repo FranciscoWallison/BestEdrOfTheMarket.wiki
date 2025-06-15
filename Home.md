@@ -1,3 +1,5 @@
+Gerar o build de [FTXUI](https://github.com/FranciscoWallison/FTXUI)
+
 Padrão C++ desatualizado:
 
 Aviso: warning STL4038: The contents of <filesystem> are available only with C++17 or later.
