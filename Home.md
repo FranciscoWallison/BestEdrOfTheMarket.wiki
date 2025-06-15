@@ -47,7 +47,7 @@ O processo usa o CMake para *gerar* os arquivos de projeto do Visual Studio (`.s
 
 #### Pré-requisitos:
 1.  **Visual Studio 2022:** Com a carga de trabalho "Desenvolvimento para desktop com C++" instalada.
-2.  **CMake:** Instalado no Windows. Se você ainda não o tem, baixe em [cmake](https://cmake.org/download/)](https://cmake.org/download/). Durante a instalação, **é crucial marcar a opção "Add CMake to the system PATH"**.
+2.  **CMake:** Instalado no Windows. Se você ainda não o tem, baixe em [cmake](https://cmake.org/download/). Durante a instalação, **é crucial marcar a opção "Add CMake to the system PATH"**.
 
 ---
 
